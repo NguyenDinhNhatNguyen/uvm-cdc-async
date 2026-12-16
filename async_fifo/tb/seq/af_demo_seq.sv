@@ -16,6 +16,18 @@ class af_phase_seq extends uvm_sequence #(af_tlm);
     prob.push_back(p);
   endfunction
 
+  int unsigned cp_n, cp_err;
+
+  // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
+  // The scoreboard can report an error a few clocks after the stimulus, so it may land in the next phase.
+  function void cp_log(string what);
+    uvm_report_server rs = uvm_report_server::get_server();
+    int unsigned      e  = rs.get_severity_count(UVM_ERROR);
+    cp_n++;
+    `uvm_info("CHECKPOINT", $sformatf("%0d. %s ... %s", cp_n, what, e == cp_err ? "PASS" : "FAIL"), UVM_NONE)
+    cp_err = e;
+  endfunction
+
   task body;
     foreach (cycles[i]) begin
       af_tlm t = af_tlm::type_id::create("t");
@@ -24,6 +36,7 @@ class af_phase_seq extends uvm_sequence #(af_tlm);
       t.prob   = prob[i];
       finish_item(t);
     end
+    cp_log("whole sequence");
   endtask
 
 endclass
