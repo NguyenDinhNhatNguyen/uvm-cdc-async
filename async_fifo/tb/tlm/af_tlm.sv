@@ -22,6 +22,7 @@ class af_ev extends uvm_object;
 
   `uvm_object_utils(af_ev)
 
+  bit       rst;             // both domains go into reset, the other fields are not used
   bit       attempt, flag;
   bit [7:0] data;
 

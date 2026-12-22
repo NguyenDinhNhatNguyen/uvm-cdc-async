@@ -38,4 +38,4 @@ The two bug logs are cut for the repository: the first 200 lines and the last 40
 
 ## Limits
 
-This is an RTL simulation. It has no metastability and no clock jitter, so it does not prove that the synchronizers work in silicon. Only the protocol, the order, the data and the latency in destination edges are checked. The exact latency check (4 edges) is valid only because no edges coincide. Both resets are asserted and released together. The reset is applied only at the start of the run. A CDC tool (structural check of the synchronizers) was not run. The assertion pass counts were not collected. Not run on the course server.
+This is an RTL simulation. It has no metastability and no clock jitter, so it does not prove that the synchronizers work in silicon. Only the protocol, the order, the data and the latency in destination edges are checked. The exact latency check (4 edges) is valid only because no edges coincide. Both resets are asserted and released together. A CDC tool (structural check of the synchronizers) was not run. Assertion pass counts from the regression of 2026-12-22: 7 assertions, every one passed at least once. Not run on the course server.

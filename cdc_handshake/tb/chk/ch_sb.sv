@@ -30,6 +30,7 @@ class ch_sb extends uvm_scoreboard;
 
   function void write(ch_evt e);
     acc_t a;
+    if (e.rst) begin q.delete(); return; end   // a word in flight is lost
     if (!e.deliver) begin
       n_acc++;
       // the previous word may still wait for its dst_valid to be seen (it is set one destination edge before), but

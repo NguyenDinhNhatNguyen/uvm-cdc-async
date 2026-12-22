@@ -58,6 +58,10 @@ class af_sb extends uvm_scoreboard;
   // write domain event
   function void write_wr(af_ev e);
     int unsigned occ = q.size();
+    if (e.rst) begin   // the words in the FIFO are lost
+      q.delete(); full_stuck = 0; empty_stuck = 0;
+      return;
+    end
     if ($isunknown(e.flag)) return;
     if (occ >= cfg.depth && !e.flag)
       flag_err($sformatf("full is 0 but the FIFO holds %0d words (a write would overflow)", occ));

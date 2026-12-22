@@ -9,5 +9,6 @@ package af_test_pkg;
    `include "uvm_macros.svh"
    `include "af_base_test.sv"
    `include "af_demo_test.sv"
+  `include "af_reset_test.sv"
 
 endpackage

@@ -43,4 +43,4 @@ A run passes when `UVM_ERROR` is 0 and the line `simulator errors (assertion fai
 
 ## Limits
 
-A zero-delay RTL simulation does not show metastability or glitches on the pointer buses, so this testbench does not prove clock domain crossing safety. It checks the function of the FIFO and the conservative behavior of the flags. Only `DEPTH = 16` and `DATA_W = 8` are tested, and one reset at the start. The assertion pass counts were not collected.
+A zero-delay RTL simulation does not show metastability or glitches on the pointer buses, so this testbench does not prove clock domain crossing safety. It checks the function of the FIFO and the conservative behavior of the flags. `DEPTH` 16 and 8 (`+define+AF_ADDR_W=3`) are tested, `DATA_W` only 8. Assertion pass counts from the regression of 2026-12-22: 5 assertions, every one passed at least once.

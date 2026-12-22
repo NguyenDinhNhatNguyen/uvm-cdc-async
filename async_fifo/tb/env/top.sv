@@ -7,12 +7,15 @@ import uvm_pkg::*;
 import af_test_pkg::*;
 
 `include "uvm_macros.svh"
+`ifndef AF_ADDR_W
+`define AF_ADDR_W 4
+`endif
 
 module top;
 
   afifo_if afifo_if0();
 
-  async_fifo #(.DATA_W(8), .ADDR_W(4)) dut0 (
+  async_fifo #(.DATA_W(8), .ADDR_W(`AF_ADDR_W)) dut0 (
     .wr_clk   (afifo_if0.wr_clk),
     .wr_rst_n (afifo_if0.wr_rst_n),
     .wr_en    (afifo_if0.wr_en),
@@ -27,6 +30,7 @@ module top;
 
   initial begin
     uvm_config_db #(virtual afifo_if)::set(null, "*", "AFIFO_VIF", afifo_if0);
+    uvm_config_db #(int unsigned)::set(null, "*", "AF_DEPTH", 1 << `AF_ADDR_W);
     run_test();
   end
 

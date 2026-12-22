@@ -33,8 +33,9 @@ Limit: a zero-delay RTL simulation does not show metastability or glitches on th
 
 | ID | Item | Note | Priority | Status | Remark |
 |---|---|---|---|---|---|
-| O1 | Reset in the middle of an operation, then normal operation again | not covered by `async_fifo` tests yet | P1 | Not started | |
+| O1 | Reset in the middle of an operation, then normal operation again | step "None" of `af_reset_test` | P1 | Done | PASS in regression 2026-12-22. Mutant check: `rbin` without reset is caught in this step. |
+| O2 | Second depth: `ADDR_W` 3 (`DEPTH` 8), write clock slower than read clock | `af_demo_test`, `af_reset_test` with `+define+AF_ADDR_W=3 +WR_PERIOD=25 +RD_PERIOD=10` | P2 | Done | PASS in regression 2026-12-22 |
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 8 Done, 0 In progress, 1 Not started.
+Totals: 10 Done, 0 In progress, 0 Not started.

@@ -24,7 +24,18 @@ class ch_monitor extends uvm_monitor;
     fork
       src_loop();
       dst_loop();
+      rst_loop();
     join
+  endtask
+
+  task rst_loop();
+    ch_evt e;
+    forever begin
+      @(negedge vif.src_rst_n);
+      e = ch_evt::type_id::create("e");
+      e.rst = 1;
+      cyc_ap.write(e);
+    end
   endtask
 
   task src_loop();

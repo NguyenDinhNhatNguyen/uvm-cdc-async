@@ -27,6 +27,11 @@ class ch_driver extends uvm_driver #(ch_tlm);
       case (req.op)
         OP_CLK:  vif.set_clk(req.src_period, req.dst_period);
         OP_SEND: send(req.data, req.gap);
+        OP_RESET: begin
+          repeat (req.gap) @(posedge vif.src_clk);
+          @(negedge vif.src_clk);
+          vif.do_reset();
+        end
       endcase
       seq_item_port.item_done();
     end

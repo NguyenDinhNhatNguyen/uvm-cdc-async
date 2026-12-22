@@ -12,7 +12,8 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 # ip | tests (comma separated) | plusargs added to every run | bug runs
 TABLE="
-async_fifo|af_demo_test|+WR_PERIOD=10 +RD_PERIOD=25|1 2
+async_fifo|af_demo_test,af_reset_test|+WR_PERIOD=10 +RD_PERIOD=25|1 2
+async_fifo|af_demo_test,af_reset_test|+WR_PERIOD=25 +RD_PERIOD=10 +define+AF_ADDR_W=3|
 cdc_handshake|ch_demo_test||1 2
 "
 
@@ -39,7 +40,8 @@ run_one() {   # ip test plusargs bug(0|1|2) seed
     { [ "$ue" -gt 0 ] || [ "$af" -gt 0 ]; } && RUN_OK=1
   fi
   cp="$(echo "$out" | grep -m1 -E "\[CHECKPOINT\] .* FAIL" | sed -e 's/.*\[CHECKPOINT\] //' -e 's/ \.\.\. FAIL//' | cut -c1-60)"
-  RUN_TEXT="UVM_ERROR=$ue assertion_failures=$af${cp:+, first FAIL checkpoint: $cp}"
+  ap="$(echo "$out" | grep -m1 "^assertions:")"
+  RUN_TEXT="UVM_ERROR=$ue assertion_failures=$af${ap:+, $ap}${cp:+, first FAIL checkpoint: $cp}"
   FIRST_ERR="$(echo "$out" | grep -m1 -E '^# (UVM_ERROR|UVM_FATAL) [^:]|^# \*\* Error' | sed -e 's/@ [0-9]*: [^ ]* //' -e 's/^# //' | cut -c1-110)"
 }
 
@@ -56,7 +58,7 @@ while IFS='|' read -r ip tests args bugs; do
         r="FAIL"; fails=$((fails+1)); echo "$FIRST_ERR|$ip $t seed $s" >> "$ROOT/logs/failures.txt"
         (cd "$ROOT/$ip/sim" && SEED="$s" WAVE=1 ./run_questa.sh "$t" $args > /dev/null 2>&1; mv -f vsim.wlf "$ROOT/logs/${ip}_${t}_${s}.wlf" 2>/dev/null)
       fi
-      printf "%-12s %-16s %-12s %-11s %s  (%s)\n" "$ip" "$t" "normal" "$s" "$r" "$RUN_TEXT"
+      printf "%-12s %-16s %-12s %-11s %s  (%s)\n" "$ip" "$t" "${args:-normal}" "$s" "$r" "$RUN_TEXT"
     done
   done
   for b in $bugs; do

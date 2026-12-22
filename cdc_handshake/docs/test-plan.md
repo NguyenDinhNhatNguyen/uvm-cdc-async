@@ -44,8 +44,8 @@ Normal run: `UVM_ERROR` 0, simulator errors (assertion failures) 0, coverage 100
 
 | ID | Item | Note | Priority | Status | Remark |
 |---|---|---|---|---|---|
-| O1 | Reset in the middle of an operation, then normal operation again | not covered by `cdc_handshake` tests yet | P1 | Not started | |
+| O1 | Reset in the middle of an operation, then normal operation again | step "O1: reset with a word in flight, in every phase of the handshake" of `ch_demo_test` | P1 | Done | PASS in regression 2026-12-22. Mutant check: `busy` without reset is caught in this step. The new SVA `A_RESET_READY` reports it. |
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 11 Done, 0 In progress, 1 Not started.
+Totals: 12 Done, 0 In progress, 0 Not started.

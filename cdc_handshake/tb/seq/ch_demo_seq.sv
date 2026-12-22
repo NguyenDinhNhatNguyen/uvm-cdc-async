@@ -24,6 +24,14 @@ class ch_demo_seq extends uvm_sequence #(ch_tlm);
     finish_item(t);
   endtask
 
+  // reset of both domains n source clocks after the last accept
+  task do_rst(int unsigned n);
+    ch_tlm t = ch_tlm::type_id::create("t");
+    start_item(t);
+    t.op = OP_RESET; t.gap = n;
+    finish_item(t);
+  endtask
+
   int unsigned cp_n, cp_err;
 
   // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
@@ -65,6 +73,17 @@ class ch_demo_seq extends uvm_sequence #(ch_tlm);
     end
     send($urandom, 80);
     cp_log("C5: random clock ratios, gaps and data");
+    // O1: reset with a word in flight, in every phase of the handshake, three ratios
+    foreach (sp[r]) begin
+      clk(10.0, dr[2 * r]);
+      for (int n = 0; n <= 9; n++) begin
+        send($urandom, 2);
+        do_rst(n);
+        send($urandom, n % 2); send($urandom, 0);
+      end
+    end
+    send($urandom, 80);
+    cp_log("O1: reset with a word in flight, in every phase of the handshake");
   endtask
 
 endclass

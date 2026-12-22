@@ -1,4 +1,4 @@
-typedef enum {OP_SEND, OP_CLK} ch_op_e;
+typedef enum {OP_SEND, OP_CLK, OP_RESET} ch_op_e;
 
 // One operation of the driver: send a word after `gap` idle source clocks, or change the clock periods
 class ch_tlm extends uvm_sequence_item;
@@ -7,7 +7,7 @@ class ch_tlm extends uvm_sequence_item;
 
   ch_op_e      op;
   bit [31:0]   data;
-  int unsigned gap;           // OP_SEND: idle source clocks before src_valid
+  int unsigned gap;           // OP_SEND: idle source clocks before src_valid. OP_RESET: source clocks before the reset
   real         src_period;    // OP_CLK
   real         dst_period;
 
@@ -16,6 +16,7 @@ class ch_tlm extends uvm_sequence_item;
   endfunction
 
   function string convert2string();
+    if (op == OP_RESET) return $sformatf("RESET after %0d source clocks", gap);
     return (op == OP_SEND) ? $sformatf("SEND data=0x%08h gap=%0d", data, gap)
                            : $sformatf("CLK src=%0.1f dst=%0.1f", src_period, dst_period);
   endfunction
@@ -27,6 +28,7 @@ class ch_evt extends uvm_object;
 
   `uvm_object_utils(ch_evt)
 
+  bit          rst;           // both domains go into reset, the other fields are not used
   bit          deliver;       // 0: accept, 1: deliver
   bit [31:0]   data;
   int unsigned dst_edges;     // destination edges counted so far (at the event)

@@ -44,6 +44,16 @@ class af_monitor extends uvm_monitor;
           end
         end
       end
+      begin
+        af_ev e;
+        wait (vif.reset_done);
+        forever begin
+          @(negedge vif.wr_rst_n);
+          e = af_ev::type_id::create("rst_ev");
+          e.rst = 1;
+          wr_ap.write(e);
+        end
+      end
     join
   endtask
 

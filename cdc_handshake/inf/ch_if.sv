@@ -60,6 +60,15 @@ interface ch_if;
   always @(posedge src_clk) if (src_rst_n === 1'b0) seen_src <= 1'b1;
   always @(posedge dst_clk) if (dst_rst_n === 1'b0) seen_dst <= 1'b1;
 
+  // C1: the outputs during a reset
+  A_RESET_READY: assert property (@(posedge src_clk) disable iff (!seen_src)
+    !src_rst_n |-> src_ready)
+    else $error("A_RESET_READY: src_ready is not 1 during the reset");
+
+  A_RESET_VALID: assert property (@(posedge dst_clk) disable iff (!seen_dst)
+    !dst_rst_n |-> !dst_valid)
+    else $error("A_RESET_VALID: dst_valid is not 0 during the reset");
+
   // C2: src_ready is 0 in the clock after an accept
   A_READY_DROPS: assert property (@(posedge src_clk) disable iff (!src_rst_n || !seen_src || $isunknown(src_ready))
     (src_valid && src_ready) |=> !src_ready)

@@ -7,9 +7,10 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && { pwd -W 2>/dev/null || pwd; })"; R="$(cd "$HERE/.." && { pwd -W 2>/dev/null || pwd; })"; T="$R/tb"
 TEST="${1:-af_demo_test}"; shift || true
+DEFS=""; for a in "$@"; do case "$a" in +define+*) DEFS="$DEFS $a";; esac; done   # e.g. +define+DB_N=4 (parameter of the DUT)
 cd "$HERE" && rm -rf work && vlib work > /dev/null
 : > compile.log
-v() { vlog "$@" 2>&1 | tee -a compile.log | grep -E "^\*\* Error" ; true; }
+v() { vlog $DEFS "$@" 2>&1 | tee -a compile.log | grep -E "^\*\* Error" ; true; }
 DUT="$R/dut/async_fifo.sv"; [ "${BUG:-0}" = 1 ] && DUT="$R/dut/bugs/async_fifo_bug_full.sv"; [ "${BUG:-0}" = 2 ] && DUT="$R/dut/bugs/async_fifo_bug_empty.sv"
 v -sv "$DUT"
 v "$R/inf/afifo_if.sv"
@@ -24,7 +25,9 @@ v -sv "$T/env/top.sv"
 grep -q "^\*\* Error" compile.log && { echo "COMPILE FAILED, see compile.log"; exit 1; }
 vopt +acc top -o vopt_top > /dev/null 2>&1
 DO="cov.do"; [ "${WAVE:-0}" = 1 ] && DO="wave.do"   # WAVE=1 logs all signals to vsim.wlf
-vsim -c -coverage -sv_seed "${SEED:-random}" vopt_top -do "$DO" "+UVM_TESTNAME=$TEST" "$@" 2>&1 | tee run.log
+rm -f top.ucdb
+vsim -c -coverage -assertdebug -sv_seed "${SEED:-random}" vopt_top -do "assertion pass -log off -enable -r /*; do $DO" "+UVM_TESTNAME=$TEST" "$@" 2>&1 | tee run.log
 echo "---- summary ($TEST)"
 grep -E "summary|cg_af=|UVM_(WARNING|ERROR|FATAL) :" run.log | sed 's|.*\] ||'
 echo "simulator errors (assertion failures): $(grep -c "^# \*\* Error" run.log)"
+vcover report -assert -details top.ucdb 2>/dev/null | awk '/^\//{a=$1} /\([0-9]+\) +[0-9]+ +[0-9]+ *$/{n++; if ($NF==0) {m++; z=z" "a}} END{printf "assertions: %d, never passed: %d%s\n", n, m, (m ? " (" substr(z,2) ")" : "")}'
